@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CumCoin — $CUM</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050505;
+    --dark: #0d0d0d;
+    --panel: #111111;
+    --border: rgba(255,255,255,0.08);
+    --border-bright: rgba(255,255,255,0.25);
+    --white: #ffffff;
+    --off-white: #e8e8e8;
+    --dim: rgba(255,255,255,0.45);
+    --glow: rgba(255,255,255,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* Grain overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Scanline effect */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(255,255,255,0.012) 2px,
+      rgba(255,255,255,0.012) 4px
+    );
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(5,5,5,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--white);
+    text-transform: uppercase;
+    position: relative;
+  }
+
+  .nav-logo::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--white);
+    transform: scaleX(0.4);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .nav-logo:hover::after { transform: scaleX(1); }
+
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--dim);
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-buy {
+    font-family: 'Share Tech Mono', monospace;
+    background: var(--white);
+    color: var(--black);
+    padding: 0.5rem 1.4rem;
+    border: none;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s, color 0.2s;
+    font-weight: 700;
+  }
+  .nav-buy:hover { background: var(--off-white); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 5rem;
+    overflow: hidden;
+  }
+
+  /* Drip background decoration */
+  .hero-drip-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: var(--white);
+    z-index: 0;
+  }
+
+  .hero-drip-bg::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 80' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L1200,0 L1200,20 Q1140,20 1130,40 Q1120,60 1110,70 Q1100,78 1095,78 Q1090,78 1085,70 Q1075,60 1070,40 Q1060,20 1020,20 Q980,20 970,40 Q960,60 950,70 Q940,78 935,80 Q930,80 925,78 Q915,70 910,60 Q900,40 870,20 Q840,20 830,40 Q820,60 815,72 Q810,80 805,80 Q800,80 795,72 Q785,60 780,50 Q770,30 740,20 Q710,20 700,40 Q690,60 685,72 Q680,80 675,80 Q670,80 665,72 Q655,60 640,30 Q625,20 580,20 Q545,20 535,35 Q525,50 518,65 Q510,78 505,78 Q500,78 495,65 Q485,45 475,30 Q465,20 430,20 Q395,20 385,40 Q378,55 372,68 Q366,78 362,78 Q358,78 354,68 Q346,52 340,40 Q330,20 300,20 Q270,20 262,35 Q254,50 248,65 Q242,78 238,78 Q234,78 230,68 Q220,50 210,35 Q200,20 160,20 Q120,20 110,40 Q103,55 96,68 Q89,78 85,78 Q81,78 77,68 Q68,50 60,35 Q50,20 20,20 Q10,20 0,20 Z' fill='white'/%3E%3C/svg%3E") no-repeat;
+    background-size: 100% 100%;
+  }
+
+  .logo-img {
+    width: min(480px, 90vw);
+    filter: brightness(1.05) contrast(1.1);
+    animation: fadeUp 1s ease both;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    color: var(--dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    animation: fadeUp 1s 0.3s ease both;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-sub span {
+    color: var(--white);
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    padding-bottom: 1px;
+  }
+
+  .hero-buttons {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 1s 0.5s ease both;
+    position: relative; z-index: 1;
+    margin-bottom: 3.5rem;
+  }
+
+  .btn-main {
+    font-family: 'Share Tech Mono', monospace;
+    background: var(--white);
+    color: var(--black);
+    padding: 1rem 2.8rem;
+    border: none;
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 700;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-main::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.08);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+
+  .btn-main:hover::after { transform: translateX(0); }
+  .btn-main:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,255,255,0.15); }
+
+  .btn-ghost {
+    font-family: 'Share Tech Mono', monospace;
+    background: transparent;
+    color: var(--dim);
+    padding: 1rem 2.8rem;
+    border: 1px solid rgba(255,255,255,0.2);
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--white); color: var(--white); }
+
+  /* CA Box */
+  .ca-container {
+    animation: fadeUp 1s 0.7s ease both;
+    position: relative; z-index: 1;
+  }
+
+  .ca-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .ca-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--panel);
+    border: 1px solid var(--border-bright);
+    padding: 0.8rem 1.4rem;
+  }
+
+  .ca-addr {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--off-white);
+    letter-spacing: 1px;
+    word-break: break-all;
+    max-width: 340px;
+  }
+
+  .copy-btn {
+    font-family: 'Share Tech Mono', monospace;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--dim);
+    padding: 0.35rem 0.9rem;
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .copy-btn:hover { border-color: var(--white); color: var(--white); }
+  .copy-btn.copied { border-color: #aaa; color: #aaa; }
+
+  /* DRIP DIVIDER */
+  .drip-divider {
+    width: 100%;
+    height: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .drip-divider svg { width: 100%; height: 100%; }
+
+  /* ABOUT */
+  .about-section { background: var(--dark); }
+
+  .section-inner { max-width: 1100px; margin: 0 auto; padding: 6rem 2rem; }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 3rem;
+    line-height: 1.1;
+  }
+
+  .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; background: var(--border); }
+
+  .about-card {
+    background: var(--dark);
+    padding: 2.5rem 2rem;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--white);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+
+  .about-card:hover { background: #141414; }
+  .about-card:hover::before { transform: scaleX(1); }
+
+  .card-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--dim);
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .card-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 0.8rem;
+    text-transform: uppercase;
+  }
+
+  .card-text {
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--dim);
+    line-height: 1.7;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  /* TOKENOMICS */
+  .token-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--border); margin-bottom: 4rem; }
+
+  .token-stat {
+    background: var(--black);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    position: relative;
+    transition: background 0.3s;
+  }
+
+  .token-stat:hover { background: #0a0a0a; }
+
+  .token-stat-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--white);
+    display: block;
+    margin-bottom: 0.4rem;
+    letter-spacing: 2px;
+  }
+
+  .token-stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  /* Allocation bars */
+  .alloc-list { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .alloc-item {}
+
+  .alloc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .alloc-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .alloc-pct {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .alloc-bar {
+    height: 2px;
+    background: rgba(255,255,255,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .alloc-fill {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    background: var(--white);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .alloc-fill.animate { transform: scaleX(1); }
+
+  /* HOW TO BUY */
+  .htb-section { background: var(--dark); }
+
+  .steps-list { display: flex; flex-direction: column; gap: 0; }
+
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .step-row:first-child { border-top: 1px solid var(--border); }
+
+  .step-row:hover { background: rgba(255,255,255,0.02); }
+
+  .step-num-big {
+    font-family: 'Orbitron', monospace;
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(255,255,255,0.06);
+    flex-shrink: 0;
+    width: 80px;
+    line-height: 1;
+    padding-top: 0.2rem;
+  }
+
+  .step-content {}
+
+  .step-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+    color: var(--white);
+  }
+
+  .step-text {
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--dim);
+    font-weight: 600;
+    line-height: 1.7;
+    font-size: 1rem;
+    max-width: 600px;
+  }
+
+  .step-text .ca-inline {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 0.1rem 0.5rem;
+    word-break: break-all;
+    color: var(--off-white);
+  }
+
+  /* COMMUNITY */
+  .community-inner { text-align: center; }
+
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    margin-top: 3rem;
+  }
+
+  .social-card {
+    background: var(--black);
+    padding: 3rem 2rem;
+    text-decoration: none;
+    display: block;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .social-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--white);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .social-card:hover { background: #0d0d0d; }
+  .social-card:hover::after { transform: scaleX(1); }
+
+  .social-icon-big { font-size: 2.5rem; display: block; margin-bottom: 1rem; }
+
+  .social-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .social-handle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--dim);
+    letter-spacing: 1px;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    background: var(--black);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 4rem 2rem 3rem;
+  }
+
+  .footer-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--dim);
+    margin-bottom: 2rem;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .footer-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--dim);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--white); }
+
+  .disclaimer {
+    font-family: 'Rajdhani', sans-serif;
+    max-width: 600px;
+    margin: 0 auto;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.18);
+    line-height: 1.6;
+    font-weight: 600;
+  }
+
+  /* Bottom drip from logo image */
+  .logo-wrapper {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Reveal animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Glitch on hover for logo */
+  .logo-img:hover {
+    animation: glitch 0.3s steps(2) forwards;
+  }
+
+  @keyframes glitch {
+    0% { transform: translate(0); filter: brightness(1.05) contrast(1.1); }
+    25% { transform: translate(-3px, 0); filter: brightness(1.3) contrast(1.3) hue-rotate(180deg); }
+    50% { transform: translate(3px, 0); filter: brightness(0.8) contrast(1.5); }
+    75% { transform: translate(-1px, 0); filter: brightness(1.2) contrast(1.1); }
+    100% { transform: translate(0); filter: brightness(1.05) contrast(1.1); }
+  }
+
+  /* Blinking cursor */
+  .blink {
+    animation: blink 1.2s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  @media (max-width: 640px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-links { display: none; }
+    .ca-addr { max-width: 180px; font-size: 0.62rem; }
+    .step-row { gap: 1rem; }
+    .step-num-big { width: 50px; font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">CUM<span class="blink">_</span>COIN</div>
+  <ul class="nav-links">
+    <li><a href="#about">ABOUT</a></li>
+    <li><a href="#tokenomics">TOKEN</a></li>
+    <li><a href="#howtobuy">BUY</a></li>
+    <li><a href="#community">COMMUNITY</a></li>
+  </ul>
+  <a href="https://pump.fun/coin/JEFEs45DdhAauqJcGniBzPuayL48VBJrGnMkmxUspump" target="_blank" class="nav-buy">BUY $CUM</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-drip-bg"></div>
+
+  <div class="logo-wrapper">
+    <img src="HFLn20aaIAAHLk_.jpg" alt="CumCoin Logo" class="logo-img">
+  </div>
+
+  <p class="hero-sub">The most <span>unhinged</span> token on Solana — now live on pump.fun</p>
+
+  <div class="hero-buttons">
+    <a href="https://pump.fun/coin/JEFEs45DdhAauqJcGniBzPuayL48VBJrGnMkmxUspump" target="_blank" class="btn-main">BUY NOW</a>
+    <a href="#howtobuy" class="btn-ghost">HOW TO BUY</a>
+  </div>
+
+  <div class="ca-container">
+    <div class="ca-label">CONTRACT ADDRESS</div>
+    <div class="ca-box">
+      <div class="ca-addr" id="ca-addr">JEFEs45DdhAauqJcGniBzPuayL48VBJrGnMkmxUspump</div>
+      <button class="copy-btn" onclick="copyCA()">COPY</button>
+    </div>
+  </div>
+</section>
+
+<!-- DRIP DIVIDER -->
+<div class="drip-divider">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <rect width="1440" height="4" fill="#0d0d0d"/>
+    <path d="M0,4 L1440,4 L1440,15
+      Q1400,15 1390,28 Q1382,40 1375,50 Q1368,58 1364,58 Q1360,58 1356,50 Q1348,38 1340,25 Q1330,15 1300,15
+      Q1270,15 1262,28 Q1255,40 1248,50 Q1241,58 1237,58 Q1233,58 1229,50 Q1220,38 1210,25 Q1200,15 1165,15
+      Q1130,15 1122,30 Q1115,44 1108,54 Q1101,60 1097,60 Q1093,60 1089,54 Q1082,44 1075,30 Q1065,15 1030,15
+      Q995,15 987,30 Q980,44 973,54 Q966,60 962,60 Q958,60 954,54 Q946,42 938,30 Q928,15 895,15
+      Q862,15 854,30 Q847,44 840,54 Q833,60 829,60 Q825,60 821,54 Q812,42 803,30 Q793,15 760,15
+      Q727,15 719,30 Q712,44 705,54 Q698,60 694,60 Q690,60 686,54 Q678,42 670,30 Q660,15 625,15
+      Q590,15 582,28 Q575,40 568,50 Q561,58 557,58 Q553,58 549,50 Q541,38 533,25 Q523,15 490,15
+      Q457,15 449,28 Q442,40 435,50 Q428,58 424,58 Q420,58 416,50 Q408,38 400,25 Q390,15 355,15
+      Q320,15 312,28 Q305,40 298,50 Q291,58 287,58 Q283,58 279,50 Q271,38 263,28 Q253,15 220,15
+      Q187,15 179,28 Q172,40 165,50 Q158,58 154,58 Q150,58 146,50 Q138,38 130,28 Q120,15 85,15
+      Q50,15 42,28 Q35,40 28,50 Q21,58 17,58 Q13,58 9,50 Q3,40 0,30
+      L0,4 Z" fill="#0d0d0d"/>
+  </svg>
+</div>
+
+<!-- ABOUT -->
+<section id="about" class="about-section">
+  <div class="section-inner">
+    <span class="section-label reveal">// 001 — ABOUT</span>
+    <h2 class="section-title reveal">THE TOKEN THAT<br>DOESN'T APOLOGIZE.</h2>
+    <div class="about-grid reveal">
+      <div class="about-card">
+        <span class="card-num">01</span>
+        <span class="card-icon">💀</span>
+        <div class="card-title">No Filter</div>
+        <p class="card-text">CumCoin doesn't hide behind corporate branding. It's raw, it's real, it's on Solana. This is a meme coin built for degens who laugh first and DYOR second.</p>
+      </div>
+      <div class="about-card">
+        <span class="card-num">02</span>
+        <span class="card-icon">⚡</span>
+        <div class="card-title">Solana Speed</div>
+        <p class="card-text">Launched on Solana for ultra-fast, near-zero fee transactions. No waiting, no gas wars. Just buy, hold, and let the chart do the talking.</p>
+      </div>
+      <div class="about-card">
+        <span class="card-num">03</span>
+        <span class="card-icon">🎯</span>
+        <div class="card-title">Fair Launch</div>
+        <p class="card-text">100% fair launched on pump.fun. No team allocation. No VC bags. No presale. Just a contract and a community willing to go all in.</p>
+      </div>
+      <div class="about-card">
+        <span class="card-num">04</span>
+        <span class="card-icon">🔥</span>
+        <div class="card-title">Pure Degen</div>
+        <p class="card-text">This is the token that makes your portfolio look interesting at parties. High risk, max culture, zero apologies. Welcome to the $CUM era.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOKENOMICS -->
+<section id="tokenomics">
+  <div class="section-inner">
+    <span class="section-label reveal">// 002 — TOKENOMICS</span>
+    <h2 class="section-title reveal">BY THE NUMBERS.</h2>
+    <div class="token-grid reveal">
+      <div class="token-stat"><span class="token-stat-value">1B</span><span class="token-stat-label">TOTAL SUPPLY</span></div>
+      <div class="token-stat"><span class="token-stat-value">0%</span><span class="token-stat-label">BUY TAX</span></div>
+      <div class="token-stat"><span class="token-stat-value">0%</span><span class="token-stat-label">SELL TAX</span></div>
+      <div class="token-stat"><span class="token-stat-value">🔥</span><span class="token-stat-label">LP BURNED</span></div>
+    </div>
+    <div class="alloc-list reveal" id="alloc-list">
+      <div class="alloc-item">
+        <div class="alloc-header">
+          <span class="alloc-name">PUMP.FUN LIQUIDITY POOL</span>
+          <span class="alloc-pct">50%</span>
+        </div>
+        <div class="alloc-bar"><div class="alloc-fill" style="width:50%"></div></div>
+      </div>
+      <div class="alloc-item">
+        <div class="alloc-header">
+          <span class="alloc-name">COMMUNITY & MARKETING</span>
+          <span class="alloc-pct">30%</span>
+        </div>
+        <div class="alloc-bar"><div class="alloc-fill" style="width:30%"></div></div>
+      </div>
+      <div class="alloc-item">
+        <div class="alloc-header">
+          <span class="alloc-name">PUBLIC ECOSYSTEM</span>
+          <span class="alloc-pct">20%</span>
+        </div>
+        <div class="alloc-bar"><div class="alloc-fill" style="width:20%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DRIP DIVIDER 2 (inverted) -->
+<div class="drip-divider" style="transform: scaleY(-1); background: #0d0d0d;">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <rect width="1440" height="4" fill="#050505"/>
+    <path d="M0,4 L1440,4 L1440,15
+      Q1400,15 1390,28 Q1382,40 1375,50 Q1368,58 1364,58 Q1360,58 1356,50 Q1348,38 1340,25 Q1330,15 1300,15
+      Q1270,15 1262,28 Q1255,40 1248,50 Q1241,58 1237,58 Q1233,58 1229,50 Q1220,38 1210,25 Q1200,15 1165,15
+      Q1130,15 1122,30 Q1115,44 1108,54 Q1101,60 1097,60 Q1093,60 1089,54 Q1082,44 1075,30 Q1065,15 1030,15
+      Q995,15 987,30 Q980,44 973,54 Q966,60 962,60 Q958,60 954,54 Q946,42 938,30 Q928,15 895,15
+      Q862,15 854,30 Q847,44 840,54 Q833,60 829,60 Q825,60 821,54 Q812,42 803,30 Q793,15 760,15
+      Q727,15 719,30 Q712,44 705,54 Q698,60 694,60 Q690,60 686,54 Q678,42 670,30 Q660,15 625,15
+      Q590,15 582,28 Q575,40 568,50 Q561,58 557,58 Q553,58 549,50 Q541,38 533,25 Q523,15 490,15
+      Q457,15 449,28 Q442,40 435,50 Q428,58 424,58 Q420,58 416,50 Q408,38 400,25 Q390,15 355,15
+      Q320,15 312,28 Q305,40 298,50 Q291,58 287,58 Q283,58 279,50 Q271,38 263,28 Q253,15 220,15
+      Q187,15 179,28 Q172,40 165,50 Q158,58 154,58 Q150,58 146,50 Q138,38 130,28 Q120,15 85,15
+      Q50,15 42,28 Q35,40 28,50 Q21,58 17,58 Q13,58 9,50 Q3,40 0,30
+      L0,4 Z" fill="#050505"/>
+  </svg>
+</div>
+
+<!-- HOW TO BUY -->
+<section id="howtobuy" class="htb-section">
+  <div class="section-inner">
+    <span class="section-label reveal">// 003 — HOW TO BUY</span>
+    <h2 class="section-title reveal">GET SOME $CUM.</h2>
+    <div class="steps-list reveal">
+      <div class="step-row">
+        <div class="step-num-big">01</div>
+        <div class="step-content">
+          <div class="step-title">GET A WALLET</div>
+          <p class="step-text">Download <strong>Phantom</strong> or <strong>Solflare</strong> — the two best Solana wallets. Available on iOS, Android, and Chrome. Set it up and back up your seed phrase somewhere safe.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num-big">02</div>
+        <div class="step-content">
+          <div class="step-title">BUY SOLANA</div>
+          <p class="step-text">Purchase SOL on any major exchange — Coinbase, Binance, Kraken, Bybit. Send it directly to your Phantom wallet address. You'll need SOL to swap + cover gas.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num-big">03</div>
+        <div class="step-content">
+          <div class="step-title">SWAP FOR $CUM</div>
+          <p class="step-text">Head to pump.fun or Jupiter. Paste the contract address: <span class="ca-inline">JEFEs45DdhAauqJcGniBzPuayL48VBJrGnMkmxUspump</span> — enter your amount, hit swap, confirm in Phantom. Done.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num-big">04</div>
+        <div class="step-content">
+          <div class="step-title">HOLD & SPREAD THE WORD</div>
+          <p class="step-text">You're in. Share the CA in every group chat. Post the logo everywhere. The community is the marketing. The more you shill, the more we all win.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community">
+  <div class="section-inner community-inner">
+    <span class="section-label reveal">// 004 — COMMUNITY</span>
+    <h2 class="section-title reveal">JOIN THE MOVEMENT.</h2>
+    <div class="social-grid reveal">
+      <a href="https://twitter.com/search?q=%24CUM" target="_blank" class="social-card">
+        <span class="social-icon-big">🐦</span>
+        <div class="social-name">TWITTER / X</div>
+        <div class="social-handle">$CUM ON X</div>
+      </a>
+      <a href="https://t.me/" target="_blank" class="social-card">
+        <span class="social-icon-big">✈️</span>
+        <div class="social-name">TELEGRAM</div>
+        <div class="social-handle">JOIN THE CHAT</div>
+      </a>
+      <a href="https://pump.fun/coin/JEFEs45DdhAauqJcGniBzPuayL48VBJrGnMkmxUspump" target="_blank" class="social-card">
+        <span class="social-icon-big">🚀</span>
+        <div class="social-name">PUMP.FUN</div>
+        <div class="social-handle">BUY $CUM</div>
+      </a>
+      <a href="https://dexscreener.com/solana/JEFEs45DdhAauqJcGniBzPuayL48VBJrGnMkmxUspump" target="_blank" class="social-card">
+        <span class="social-icon-big">📊</span>
+        <div class="social-name">DEXSCREENER</div>
+        <div class="social-handle">VIEW CHART</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">$CUM</div>
+  <div class="footer-sub">CUMCOIN — SOLANA — PUMP.FUN</div>
+  <div class="footer-links">
+    <a href="#about">ABOUT</a>
+    <a href="#tokenomics">TOKENOMICS</a>
+    <a href="#howtobuy">HOW TO BUY</a>
+    <a href="https://pump.fun/coin/JEFEs45DdhAauqJcGniBzPuayL48VBJrGnMkmxUspump" target="_blank">PUMP.FUN</a>
+    <a href="https://dexscreener.com/solana/JEFEs45DdhAauqJcGniBzPuayL48VBJrGnMkmxUspump" target="_blank">CHART</a>
+  </div>
+  <p class="disclaimer">$CUM is a meme coin with no intrinsic value or financial utility. It is created purely for entertainment and community purposes. Crypto is highly speculative. Always do your own research. This is not financial advice.</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Allocation bar animation
+  const allocObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.alloc-fill').forEach((fill, i) => {
+          setTimeout(() => fill.classList.add('animate'), i * 200 + 300);
+        });
+        allocObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  const allocList = document.getElementById('alloc-list');
+  if (allocList) allocObserver.observe(allocList);
+
+  // Copy CA
+  function copyCA() {
+    const ca = 'JEFEs45DdhAauqJcGniBzPuayL48VBJrGnMkmxUspump';
+    navigator.clipboard.writeText(ca).catch(() => {
+      const el = document.createElement('textarea');
+      el.value = ca; document.body.appendChild(el); el.select();
+      document.execCommand('copy'); document.body.removeChild(el);
+    });
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'COPIED'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
+  }
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+</body>
+</html>
